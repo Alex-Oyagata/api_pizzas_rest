@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listado de Pizzas</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding-top: 50px;
+    }
+    h1 {
+      color: #ff6347;
+      font-family: 'Arial', sans-serif;
+    }
+    .pizza-item {
+      background-color: #fff;
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .pizza-item:hover {
+      background-color: #f1f1f1;
+    }
+    .pizza-item span {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 class="text-center mb-4">🍕 Listado de Pizzas</h1>
+
+    <!-- Formulario -->
+    <form id="pizza-form" class="row g-3 mb-5">
+      <input type="hidden" name="piz_id" id="piz_id">
+      <div class="col-md-4">
+        <input type="text" class="form-control" name="piz_nombre" id="piz_nombre" placeholder="Nombre de la pizza" required>
+      </div>
+      <div class="col-md-4">
+        <input type="text" class="form-control" name="piz_origen" id="piz_origen" placeholder="Origen" required>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select" name="piz_state" id="piz_state">
+          <option value="true" selected>Activa</option>
+          <option value="false">Inactiva</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-danger w-100" id="submitBtn">Crear Pizza</button>
+      </div>
+    </form>
+
+    <!-- Lista de pizzas -->
+    <ul id="pizza-list" class="pizza-list list-group"></ul>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const form = document.getElementById('pizza-form');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('piz_id').value;
+      const nombre = document.getElementById('piz_nombre').value;
+      const origen = document.getElementById('piz_origen').value;
+      const estado = document.getElementById('piz_state').value;
+
+      const query = `piz_nombre=${nombre}&piz_origen=${origen}&piz_state=${estado}`;
+
+      const url = id
+        ? `/pizzas/${id}?${query}` // editar
+        : `/pizzas?${query}`;      // crear
+
+      const method = id ? 'PUT' : 'POST';
+
+      try {
+        await fetch(url, { method });
+        form.reset();
+        document.getElementById('piz_id').value = '';
+        submitBtn.textContent = 'Crear Pizza';
+        loadPizzas();
+      } catch (err) {
+        console.error('Error al guardar pizza:', err);
+      }
+    });
+
+    async function loadPizzas() {
+      try {
+        const res = await fetch('/pizzas');
+        const pizzas = await res.json();
+        const list = document.getElementById('pizza-list');
+        list.innerHTML = '';
+
+        pizzas.forEach(pizza => {
+          const li = document.createElement('li');
+          li.classList.add('pizza-item', 'list-group-item');
+
+          li.innerHTML = `
+            <div><span>ID:</span> ${pizza.piz_id}</div>
+            <div><span>Nombre:</span> ${pizza.piz_nombre}</div>
+            <div><span>Origen:</span> ${pizza.piz_origen}</div>
+            <div><span>Estado:</span> ${pizza.piz_state ? 'Activa' : 'Inactiva'}</div>
+            <button class="btn btn-sm btn-primary mt-2" onclick='editPizza(${JSON.stringify(pizza)})'>Editar</button>
+          `;
+          list.appendChild(li);
+        });
+      } catch (err) {
+        console.error('Error al cargar pizzas:', err);
+      }
+    }
+
+    function editPizza(pizza) {
+      document.getElementById('piz_id').value = pizza.piz_id;
+      document.getElementById('piz_nombre').value = pizza.piz_nombre;
+      document.getElementById('piz_origen').value = pizza.piz_origen;
+      document.getElementById('piz_state').value = pizza.piz_state;
+      submitBtn.textContent = 'Actualizar Pizza';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    loadPizzas();
+  </script>
+
+</body>
+</html>

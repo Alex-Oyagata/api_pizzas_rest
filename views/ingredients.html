@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingredientes</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding-top: 40px;
+    }
+    h1 {
+      color: #28a745;
+    }
+    .ingredient-item {
+      background-color: #fff;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .ingredient-item:hover {
+      background-color: #f1f1f1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1 class="text-center mb-4">🥦 Ingredientes</h1>
+
+  <!-- Formulario -->
+  <form id="ingredient-form" class="row g-3 mb-4">
+    <input type="hidden" name="ing_id" id="ing_id">
+    <div class="col-md-4">
+      <input type="text" class="form-control" name="ing_nombre" id="ing_nombre" placeholder="Nombre del ingrediente" required>
+    </div>
+    <div class="col-md-4">
+      <input type="number" class="form-control" name="inga_calories" id="inga_calories" placeholder="Calorías" required>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="ing_state" id="ing_state">
+        <option value="true">Activo</option>
+        <option value="false">Inactivo</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-success w-100" id="submitBtn">Crear</button>
+    </div>
+  </form>
+
+  <!-- Lista de ingredientes -->
+  <ul id="ingredient-list" class="list-group"></ul>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  const form = document.getElementById('ingredient-form');
+  const list = document.getElementById('ingredient-list');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('ing_id').value;
+    const name = document.getElementById('ing_nombre').value;
+    const calories = document.getElementById('inga_calories').value;
+    const state = document.getElementById('ing_state').value;
+
+    const query = `ing_name=${name}&ing_calories=${calories}&ing_state=${state}`;
+
+    const url = id
+      ? `/ingredients/${id}?${query}` // PUT
+      : `/ingredients?${query}`;      // POST
+
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+      await fetch(url, { method });
+      form.reset();
+      submitBtn.textContent = 'Crear';
+      loadIngredients();
+    } catch (err) {
+      console.error('Error al guardar:', err);
+    }
+  });
+
+  async function loadIngredients() {
+    try {
+      const res = await fetch('/ingredients');
+      const data = await res.json();
+      list.innerHTML = '';
+
+      data.forEach(ing => {
+        const item = document.createElement('li');
+        item.className = 'list-group-item ingredient-item';
+        item.innerHTML = `
+          <div><strong>ID:</strong> ${ing.ing_id}</div>
+          <div><strong>Nombre:</strong> ${ing.ing_nombre}</div>
+          <div><strong>Calorías:</strong> ${ing.inga_calories}</div>
+          <div><strong>Estado:</strong> ${ing.ing_state ? 'Sí' : 'No'}</div>
+          <button class="btn btn-sm btn-primary mt-2" onclick='editIngredient(${JSON.stringify(ing)})'>Editar</button>
+        `;
+        list.appendChild(item);
+      });
+    } catch (err) {
+      console.error('Error al cargar ingredientes:', err);
+    }
+  }
+
+  function editIngredient(ing) {
+    document.getElementById('ing_id').value = ing.ing_id;
+    document.getElementById('ing_nombre').value = ing.ing_nombre;
+    document.getElementById('inga_calories').value = ing.inga_calories;
+    document.getElementById('ing_state').value = ing.ing_state;
+    submitBtn.textContent = 'Actualizar';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  loadIngredients();
+</script>
+
+</body>
+</html>
